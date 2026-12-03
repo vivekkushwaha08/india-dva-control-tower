@@ -23,7 +23,7 @@ The repository contains an early end-to-end workflow foundation for organisation
 
 | Layer | Technology |
 |---|---|
-| Web application | Next.js, React, TypeScript |
+| Web application | Next.js 16.4.6, React 19.3.1, TypeScript |
 | API | FastAPI, Pydantic |
 | Persistence | PostgreSQL, SQLAlchemy, Alembic |
 | Background jobs | Redis + Celery (planned) |
@@ -82,7 +82,7 @@ License to be selected before the first public release.
 
 ## Run locally
 
-Prerequisites: Docker Engine and Docker Compose.
+Prerequisites: Docker Engine and Docker Compose. The web image uses Node.js 22.
 
 ```bash
 git clone https://github.com/vivekkushwaha08/india-dva-control-tower.git
