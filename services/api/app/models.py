@@ -90,6 +90,9 @@ class Evidence(Base):
     storage_key: Mapped[str] = mapped_column(String(500), nullable=False)
     checksum_sha256: Mapped[str | None] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(30), default="submitted")
+    reviewed_by: Mapped[str | None] = mapped_column(String(150))
+    review_note: Mapped[str | None] = mapped_column(Text)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 class AuditEvent(Base):
