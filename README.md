@@ -6,7 +6,7 @@ An evidence-led workspace for managing Domestic Value Addition (DVA) data, suppl
 
 ## Project status
 
-The repository is being bootstrapped. The initial release establishes the domain model and safe calculation boundary. Authentication, background processing, object storage, integrations and production hardening are planned follow-on work.
+The repository contains an early end-to-end workflow foundation for organisation, product/BOM, supplier declaration, evidence review, DVA calculation, exception handling and auditor decision. Authentication, binary evidence storage, migrations, integrations and production hardening remain follow-on work.
 
 ## Product scope
 
@@ -114,3 +114,4 @@ Not yet implemented:
 - Alembic migration workflow, CI, integration tests and production deployment hardening.
 
 This is an initial development scaffold, not a production-ready compliance system.
+\n\nSee [the end-to-end workflow runbook](docs/workflow-runbook.md) for the complete API sequence and sample requests. The workflow UI is available at `/workflow` after starting the Docker Compose stack.\n
