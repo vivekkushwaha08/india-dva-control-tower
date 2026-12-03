@@ -122,6 +122,8 @@ def submit_declaration(payload: schemas.DeclarationCreate, db: Session = Depends
     product = db.get(models.Product, revision.product_id)
     if supplier.organisation_id != product.organisation_id:
         raise HTTPException(400, "Supplier and product must belong to the same organisation")
+    if bom.supplier_id != supplier.id:
+        raise HTTPException(400, "Declaration supplier must match the supplier assigned to this BOM line")
     if payload.valid_to and payload.valid_to < payload.valid_from:
         raise HTTPException(400, "valid_to must be on or after valid_from")
     if payload.evidence_id:
@@ -147,6 +149,8 @@ def review_declaration(declaration_id: int, payload: schemas.DeclarationReview, 
     if not row:
         raise HTTPException(404, "Declaration not found")
     supplier = db.get(models.Supplier, row.supplier_id)
+    if row.status != "submitted":
+        raise HTTPException(409, "Only submitted declarations can be reviewed")
     row.status = payload.decision
     row.reviewed_by = payload.reviewer
     row.review_note = payload.note
@@ -160,11 +164,28 @@ def create_rule_set(payload: schemas.RuleSetCreate, db: Session = Depends(get_db
         raise HTTPException(400, "effective_to must be on or after effective_from")
     if db.query(models.RuleSet).filter_by(code=payload.code).first():
         raise HTTPException(409, "Rule-set code already exists; publish a new code/version identifier")
-    row = models.RuleSet(**payload.model_dump())
+    rule_data = payload.model_dump()
+    rule_data["approved"] = False
+    row = models.RuleSet(**rule_data)
     db.add(row); db.flush()
     audit(db, None, "system", "created", "rule_set", row.id, {"code": row.code, "version": row.version})
     db.commit(); db.refresh(row)
     return {"id": row.id, "code": row.code, "version": row.version, "approved": row.approved}
+
+@app.post(f"{settings.api_prefix}/rule-sets/{{rule_set_id}}/approve")
+def approve_rule_set(rule_set_id: int, payload: schemas.RuleSetApproval, db: Session = Depends(get_db)):
+    row = db.get(models.RuleSet, rule_set_id)
+    if not row:
+        raise HTTPException(404, "Rule set not found")
+    if row.approved:
+        raise HTTPException(409, "Rule set is already approved; publish a new version for changes")
+    row.approved = True
+    row.approved_by = payload.approver
+    row.approval_note = payload.approval_note
+    row.approved_at = datetime.now(timezone.utc)
+    audit(db, None, payload.approver, "approved", "rule_set", row.id, {"approval_note": payload.approval_note, "source_reference": row.source_reference})
+    db.commit()
+    return {"id": row.id, "approved": row.approved, "approved_by": row.approved_by, "approved_at": row.approved_at}
 
 @app.get(f"{settings.api_prefix}/rule-sets")
 def list_rule_sets(db: Session = Depends(get_db)):
@@ -204,7 +225,14 @@ def create_calculation_run(payload: schemas.CalculationRunCreate, db: Session = 
     accepted_by_bom = {}
     declarations = db.query(models.SupplierDeclaration).join(models.BomItem, models.SupplierDeclaration.bom_item_id == models.BomItem.id).filter(models.BomItem.revision_id == revision.id, models.SupplierDeclaration.status == "accepted").order_by(desc(models.SupplierDeclaration.id)).all()
     for declaration in declarations:
-        accepted_by_bom.setdefault(declaration.bom_item_id, declaration)
+        valid_from = declaration.valid_from
+        valid_to = declaration.valid_to
+        if valid_from.tzinfo is None:
+            valid_from = valid_from.replace(tzinfo=timezone.utc)
+        if valid_to and valid_to.tzinfo is None:
+            valid_to = valid_to.replace(tzinfo=timezone.utc)
+        if valid_from <= now and (valid_to is None or valid_to >= now):
+            accepted_by_bom.setdefault(declaration.bom_item_id, declaration)
     for item in bom_items:
         amount = D(str(item.quantity)) * D(str(item.unit_cost))
         declaration = accepted_by_bom.get(item.id)
