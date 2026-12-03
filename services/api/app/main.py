@@ -302,6 +302,9 @@ def create_auditor_review(run_id: int, payload: schemas.AuditorReviewCreate, db:
     product = db.get(models.Product, db.get(models.ProductRevision, run.revision_id).product_id)
     if db.query(models.AuditorReview).filter_by(calculation_run_id=run_id).first():
         raise HTTPException(409, "This calculation run already has an auditor decision; create a new run for re-review")
+    open_exceptions = db.query(models.ExceptionItem).filter_by(calculation_run_id=run_id, status="open").count()
+    if payload.decision == "approved" and open_exceptions:
+        raise HTTPException(409, f"Cannot approve while {open_exceptions} exception(s) remain open; resolve them or issue a conditional decision")
     review = models.AuditorReview(calculation_run_id=run_id, reviewer=payload.reviewer, decision=payload.decision, comments=payload.comments, findings=payload.findings)
     run.status = {"approved": "auditor_approved", "rejected": "auditor_rejected", "conditional": "auditor_conditional"}[payload.decision]
     db.add(review)
