@@ -118,6 +118,7 @@ class SupplierDeclaration(Base):
     reviewed_by: Mapped[str | None] = mapped_column(String(150))
     review_note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    supplier: Mapped[Supplier] = relationship(back_populates="declarations")
 
 class ExceptionItem(Base):
     __tablename__ = "exception_items"
