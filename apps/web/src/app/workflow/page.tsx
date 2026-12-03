@@ -46,7 +46,7 @@ export default function WorkflowPage() {
     <header className="wf-top"><div><a href="/" className="wf-back">← Control Tower</a><div className="eyebrow">Operational workflow</div><h1>Manage DVA evidence lifecycle</h1><p>Create master data, capture supplier evidence, calculate a traceable result and record auditor review.</p></div><span className="pill">API WORKFLOW</span></header>
     <div className="wf-warning">Development interface only. API authentication and tenant isolation are not yet implemented. Do not enter real confidential supplier or commercial data. Evidence records currently store metadata and a storage key; binary upload is not enabled.</div>
     <div className="wf-grid">
-      <WorkflowForm title="1. Create organisation" description="Create the manufacturer workspace." path="/organisations">
+      <WorkflowForm title="1. Create organisation" description="Create the manufacturer workspace." path="/organisations" build={d=>({name:d.name,legal_name:d.legal_name || null,gstin:d.gstin || null})}>
         <Field label="Organisation name" name="name"/><Field label="Legal name" name="legal_name" required={false}/><Field label="GSTIN" name="gstin" required={false}/>
       </WorkflowForm>
       <WorkflowForm title="2. Register product" description="Product category must match the applicable rule-set category." path="/products" build={d=>({organisation_id:num(d.organisation_id),sku:d.sku,name:d.name,category:d.category})}>
