@@ -93,3 +93,7 @@ class AuditorReviewCreate(BaseModel):
 class ExceptionResolve(BaseModel):
     resolution_note: str = Field(min_length=3)
     resolved_by: str
+
+class RuleSetApproval(BaseModel):
+    approver: str
+    approval_note: str = Field(min_length=10)
