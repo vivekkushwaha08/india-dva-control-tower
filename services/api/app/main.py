@@ -264,6 +264,8 @@ def create_calculation_run(payload: schemas.CalculationRunCreate, db: Session = 
             imported += amount
         else:
             unknown += amount
+            if declaration:
+                exceptions.append(("UNKNOWN_ORIGIN", "high", f"BOM line {item.part_number} has unknown declared origin."))
         total += amount
         input_lines.append({"bom_item_id": item.id, "part_number": item.part_number, "supplier_id": item.supplier_id, "quantity": str(item.quantity), "unit_cost": str(item.unit_cost), "extended_cost": str(amount), "cost_component": item.cost_component, "origin": origin, "declaration_id": declaration.id if declaration else None, "declared_value": str(declaration.declared_value) if declaration else None, "declaration_currency": declaration.currency if declaration else None, "evidence_id": evidence_id})
     share = (domestic / total * D("100")) if total else None
