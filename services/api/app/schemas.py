@@ -41,7 +41,7 @@ class BomItemInput(BaseModel):
 
 class RevisionCreate(BaseModel):
     revision: str
-    bom_items: list[BomItemInput] = []
+    bom_items: list[BomItemInput] = Field(default_factory=list)
 
 class RuleSetCreate(BaseModel):
     code: str
@@ -88,7 +88,7 @@ class AuditorReviewCreate(BaseModel):
     reviewer: str
     decision: str = Field(pattern="^(approved|rejected|conditional)$")
     comments: str = Field(min_length=3)
-    findings: dict = {}
+    findings: dict = Field(default_factory=dict)
 
 class ExceptionResolve(BaseModel):
     resolution_note: str = Field(min_length=3)
