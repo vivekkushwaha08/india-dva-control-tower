@@ -97,3 +97,8 @@ class ExceptionResolve(BaseModel):
 class RuleSetApproval(BaseModel):
     approver: str
     approval_note: str = Field(min_length=10)
+
+class EvidenceReview(BaseModel):
+    reviewer: str
+    decision: str = Field(pattern="^(accepted|rejected)$")
+    note: str = Field(min_length=3)
