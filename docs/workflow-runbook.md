@@ -6,7 +6,7 @@ This runbook exercises the current API from organisation setup through auditor r
 docker compose -f infra/docker-compose.yml up --build
 ```
 
-API base URL: `http://localhost:8000/api/v1`. Swagger: `http://localhost:8000/docs`.
+API base URL: `http://localhost:8000/api/v1`. Swagger: `http://localhost:8000/docs`. Replace every uppercase placeholder such as `ORG_ID`, `PRODUCT_ID` or `RUN_ID` with the numeric ID returned by the preceding request before running the example; placeholders are not literal JSON values.
 
 > Development-only: the API currently has no authentication, authorisation or tenant isolation. Do not use real supplier-confidential or personal data. Evidence registration stores metadata and a storage key only; it does not upload or scan files.
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:8000/api/v1/calculation-runs \
   -d '{"revision_id":REVISION_ID,"rule_set_id":RULE_SET_ID,"performed_by":"compliance-analyst"}'
 ```
 
-The run stores immutable-by-API input and output snapshots, including BOM costs, declaration/evidence references, rule-set version and engine version. Missing accepted declarations or missing evidence create exceptions. The output always uses `qualification_status: NOT_ASSESSED`; the declared domestic cost-share is not a statutory eligibility decision.
+The run stores immutable-by-API input and output snapshots, including BOM costs, declaration/evidence references, rule-set version and engine version. Missing accepted declarations, unknown declared origin or missing/unverified evidence create high-severity exceptions. The output always uses `qualification_status: NOT_ASSESSED`; the declared domestic cost-share is not a statutory eligibility decision.
 
 ## 8. Resolve exceptions and record auditor decision
 
