@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from decimal import Decimal
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -220,9 +219,7 @@ def create_calculation_run(payload: schemas.CalculationRunCreate, db: Session = 
         raise HTTPException(400, "Product revision has no BOM lines")
     input_lines = []
     exceptions = []
-    from collections import defaultdict
     from decimal import Decimal as D
-    from . import models as dbmodels
     total = D("0"); domestic = D("0"); imported = D("0"); unknown = D("0")
     accepted_by_bom = {}
     declarations = db.query(models.SupplierDeclaration).join(models.BomItem, models.SupplierDeclaration.bom_item_id == models.BomItem.id).filter(models.BomItem.revision_id == revision.id, models.SupplierDeclaration.status == "accepted").order_by(desc(models.SupplierDeclaration.id)).all()
@@ -252,7 +249,7 @@ def create_calculation_run(payload: schemas.CalculationRunCreate, db: Session = 
         else:
             unknown += amount
         total += amount
-        input_lines.append({"bom_item_id": item.id, "part_number": item.part_number, "supplier_id": item.supplier_id, "quantity": str(item.quantity), "unit_cost": str(item.unit_cost), "extended_cost": str(amount), "cost_component": item.cost_component, "origin": origin, "declaration_id": declaration.id if declaration else None, "evidence_id": evidence_id})
+        input_lines.append({"bom_item_id": item.id, "part_number": item.part_number, "supplier_id": item.supplier_id, "quantity": str(item.quantity), "unit_cost": str(item.unit_cost), "extended_cost": str(amount), "cost_component": item.cost_component, "origin": origin, "declaration_id": declaration.id if declaration else None, "declared_value": str(declaration.declared_value) if declaration else None, "declaration_currency": declaration.currency if declaration else None, "evidence_id": evidence_id})
     share = (domestic / total * D("100")) if total else None
     output = {"total_cost": str(total), "declared_domestic_cost": str(domestic), "declared_imported_cost": str(imported), "unknown_origin_cost": str(unknown), "declared_domestic_cost_share_pct": str(share) if share is not None else None, "qualification_status": "NOT_ASSESSED", "exceptions_count": len(exceptions)}
     snapshot = {"revision_id": revision.id, "product_id": product.id, "product_category": product.category, "rule_set_id": rule.id, "rule_set_code": rule.code, "rule_set_version": rule.version, "rule_source_reference": rule.source_reference, "methodology": rule.methodology, "engine_version": "0.2.0", "lines": input_lines}
