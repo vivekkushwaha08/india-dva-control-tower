@@ -112,3 +112,45 @@ class AuditEvent(Base):
     entity_id: Mapped[str] = mapped_column(String(100), nullable=False)
     details: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SupplierDeclaration(Base):
+    __tablename__ = "supplier_declarations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), index=True)
+    bom_item_id: Mapped[int] = mapped_column(ForeignKey("bom_items.id"), index=True)
+    declaration_ref: Mapped[str] = mapped_column(String(100), nullable=False)
+    declared_origin: Mapped[str] = mapped_column(String(30), nullable=False)
+    declared_value: Mapped[float] = mapped_column(Numeric(18, 2), nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    valid_from: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    valid_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    evidence_id: Mapped[int | None] = mapped_column(ForeignKey("evidence.id"))
+    status: Mapped[str] = mapped_column(String(30), default="submitted")
+    submitted_by: Mapped[str] = mapped_column(String(150), default="system")
+    reviewed_by: Mapped[str | None] = mapped_column(String(150))
+    review_note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class ExceptionItem(Base):
+    __tablename__ = "exception_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organisation_id: Mapped[int] = mapped_column(ForeignKey("organisations.id"), index=True)
+    revision_id: Mapped[int] = mapped_column(ForeignKey("product_revisions.id"), index=True)
+    calculation_run_id: Mapped[int | None] = mapped_column(ForeignKey("calculation_runs.id"))
+    code: Mapped[str] = mapped_column(String(80), nullable=False)
+    severity: Mapped[str] = mapped_column(String(20), default="medium")
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="open")
+    resolution_note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class AuditorReview(Base):
+    __tablename__ = "auditor_reviews"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    calculation_run_id: Mapped[int] = mapped_column(ForeignKey("calculation_runs.id"), index=True)
+    reviewer: Mapped[str] = mapped_column(String(150), nullable=False)
+    decision: Mapped[str] = mapped_column(String(30), nullable=False)
+    comments: Mapped[str] = mapped_column(Text, nullable=False)
+    findings: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
