@@ -42,19 +42,6 @@ class Supplier(Base):
     gstin: Mapped[str | None] = mapped_column(String(15))
     declarations: Mapped[list["SupplierDeclaration"]] = relationship(back_populates="supplier")
 
-class SupplierDeclaration(Base):
-    __tablename__ = "supplier_declarations"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), index=True)
-    declaration_ref: Mapped[str] = mapped_column(String(100), nullable=False)
-    declared_origin: Mapped[str] = mapped_column(String(30), nullable=False)
-    declared_value: Mapped[float] = mapped_column(Numeric(18, 2), nullable=False)
-    currency: Mapped[str] = mapped_column(String(3), default="INR")
-    valid_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    valid_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    evidence_ref: Mapped[str | None] = mapped_column(String(200))
-    supplier: Mapped[Supplier] = relationship(back_populates="declarations")
-
 class BomItem(Base):
     __tablename__ = "bom_items"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
