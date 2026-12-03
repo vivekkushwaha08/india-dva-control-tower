@@ -26,10 +26,12 @@ services:
   supplier-portal:
     build: ./frontend/supplier-portal
     ports: ["3001:3001"]
+    environment: {PORT: "3001"}
     depends_on: [api]
   auditor-portal:
     build: ./frontend/auditor-portal
     ports: ["3002:3002"]
+    environment: {PORT: "3002"}
     depends_on: [api]
 volumes:
   postgres_data:
