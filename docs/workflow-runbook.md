@@ -54,6 +54,16 @@ curl -X POST http://localhost:8000/api/v1/evidence \
 
 Record `EVIDENCE_ID`. The referenced object must be managed separately in this development release.
 
+Review the evidence record before accepting the supplier declaration:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/evidence/EVIDENCE_ID/review \
+  -H 'Content-Type: application/json' \
+  -d '{"decision":"accepted","reviewer":"evidence-reviewer","note":"Document authenticity and supplier linkage checked."}'
+```
+
+Only evidence with status `accepted` is treated as verified support during calculation. Evidence rejected or still submitted creates a high-severity exception.
+
 ## 5. Submit and review supplier declaration
 
 ```bash
@@ -66,7 +76,7 @@ curl -X POST http://localhost:8000/api/v1/declarations/DECLARATION_ID/review \
   -d '{"decision":"accepted","reviewer":"compliance-reviewer","note":"Declaration and supporting evidence reviewed."}'
 ```
 
-Only accepted declarations that are currently within their validity period are considered by a calculation. A declaration must match the supplier assigned to the BOM line.
+Only accepted declarations that are currently within their validity period are considered by a calculation. A declaration must match the supplier assigned to the BOM line. Its evidence record must also have been separately accepted.
 
 ## 6. Create and approve a scheme rule-set
 
@@ -117,7 +127,7 @@ curl -X POST http://localhost:8000/api/v1/calculation-runs/RUN_ID/reviews \
 ## Known implementation boundaries
 
 - No OIDC, RBAC, organisation-level tenant enforcement or user identity verification yet.
-- Evidence API stores metadata only; S3/MinIO upload, malware scanning, access-controlled download and retention policy are not yet implemented.
+- Evidence API stores metadata only; S3/MinIO upload, malware scanning, access-controlled download and retention policy are not yet implemented. Evidence metadata can be reviewed and accepted/rejected.
 - Calculation uses BOM extended cost (quantity × unit cost) and the accepted supplier declaration's declared origin. The declared supplier value is retained in the snapshot for reconciliation; it is not substituted for BOM cost.
 - Rule-set methodology is stored and version-pinned, but this starter calculation does not interpret arbitrary methodology JSON. The cost-share output is an analytical indicator only.
 - API startup uses SQLAlchemy `create_all` for a fresh development database. It is not a schema migration system. Do not use it to upgrade a pre-existing production database.
