@@ -79,3 +79,38 @@ Issues and pull requests are welcome. Please include tests for calculation chang
 ## License
 
 License to be selected before the first public release.
+
+## Run locally
+
+Prerequisites: Docker Engine and Docker Compose.
+
+```bash
+git clone https://github.com/vivekkushwaha08/india-dva-control-tower.git
+cd india-dva-control-tower
+docker compose -f infra/docker-compose.yml up --build
+```
+
+- Web dashboard: http://localhost:3000
+- API health: http://localhost:8000/health
+- Interactive API docs: http://localhost:8000/docs
+- PostgreSQL: localhost:5432 (database/user: dva_control_tower / dva)
+
+The default database password is intended only for local development. Set POSTGRES_PASSWORD to a strong secret before using the stack in any shared environment. Do not expose the development API or database publicly.
+
+## Current implementation status
+
+Implemented in this foundation release:
+- FastAPI application, SQLAlchemy domain models and starter CRUD endpoints for organisations, products, suppliers and rule sets.
+- Product revision creation with BOM line items.
+- Standalone declared-cost-share calculation module and unit tests.
+- Next.js dashboard shell and local Docker Compose stack.
+
+Not yet implemented:
+- OIDC login, RBAC and organisation-level tenant isolation;
+- supplier-facing declaration submission and approval workflows;
+- secure evidence upload/download and object storage;
+- calculation-run API with immutable snapshots and rule-set validation;
+- auditor review, exception management and report exports;
+- Alembic migration workflow, CI, integration tests and production deployment hardening.
+
+This is an initial development scaffold, not a production-ready compliance system.
