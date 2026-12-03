@@ -109,6 +109,21 @@ def create_evidence(payload: schemas.EvidenceCreate, db: Session = Depends(get_d
     db.commit(); db.refresh(row)
     return {"id": row.id, "status": row.status, "title": row.title, "storage_key": row.storage_key}
 
+@app.post(f"{settings.api_prefix}/evidence/{{evidence_id}}/review")
+def review_evidence(evidence_id: int, payload: schemas.EvidenceReview, db: Session = Depends(get_db)):
+    row = db.get(models.Evidence, evidence_id)
+    if not row:
+        raise HTTPException(404, "Evidence not found")
+    if row.status != "submitted":
+        raise HTTPException(409, "Only submitted evidence can be reviewed")
+    row.status = payload.decision
+    row.reviewed_by = payload.reviewer
+    row.review_note = payload.note
+    row.reviewed_at = datetime.now(timezone.utc)
+    audit(db, row.organisation_id, payload.reviewer, "reviewed", "evidence", row.id, {"decision": payload.decision, "note": payload.note})
+    db.commit()
+    return {"id": row.id, "status": row.status, "reviewed_by": row.reviewed_by}
+
 @app.get(f"{settings.api_prefix}/evidence")
 def list_evidence(organisation_id: int, db: Session = Depends(get_db)):
     return db.query(models.Evidence).filter_by(organisation_id=organisation_id).order_by(models.Evidence.id.desc()).all()
@@ -237,11 +252,12 @@ def create_calculation_run(payload: schemas.CalculationRunCreate, db: Session = 
         declaration = accepted_by_bom.get(item.id)
         origin = declaration.declared_origin if declaration else "unknown"
         evidence_id = declaration.evidence_id if declaration else None
-        evidence_valid = bool(evidence_id and db.get(models.Evidence, evidence_id))
+        evidence_row = db.get(models.Evidence, evidence_id) if evidence_id else None
+        evidence_valid = bool(evidence_row and evidence_row.status == "accepted")
         if not declaration:
             exceptions.append(("MISSING_ACCEPTED_DECLARATION", "high", f"No accepted supplier declaration for BOM line {item.part_number}."))
         elif not evidence_valid:
-            exceptions.append(("MISSING_DECLARATION_EVIDENCE", "high", f"Accepted declaration {declaration.declaration_ref} has no registered evidence."))
+            exceptions.append(("MISSING_OR_UNVERIFIED_EVIDENCE", "high", f"Accepted declaration {declaration.declaration_ref} has no accepted evidence record."))
         if origin == "domestic":
             domestic += amount
         elif origin == "imported":
