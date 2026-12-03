@@ -16,7 +16,7 @@ export default function Home() {
       <div className="brand">DVA CONTROL TOWER<small>INDIA · VALUE CHAIN ASSURANCE</small></div>
       <div className="navlabel">WORKSPACE</div>
       <nav className="nav">
-        <a className="active" href="/">Overview</a><a href="#products">Products & BOM</a><a href="#suppliers">Suppliers</a><a href="#evidence">Evidence register</a><a href="#rules">DVA rule sets</a><a href="#reviews">Auditor reviews</a>
+        <a className="active" href="/">Overview</a><a href="/workflow">Operational workflow</a><a href="#products">Products & BOM</a><a href="#suppliers">Suppliers</a><a href="#evidence">Evidence register</a><a href="#rules">DVA rule sets</a><a href="#reviews">Auditor reviews</a>
       </nav>
       <div className="sidefoot">Development workspace · v0.1.0</div>
     </aside>
