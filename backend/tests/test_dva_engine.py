@@ -1,6 +1,6 @@
 import unittest
 from decimal import Decimal
-from dva_engine import CostLine, calculate_declared_cost_share
+from app.dva_engine import CostLine, calculate_declared_cost_share
 
 class DvaEngineTests(unittest.TestCase):
     def test_cost_share_and_unknown_are_separate(self):
