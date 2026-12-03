@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from .config import settings
@@ -12,6 +13,7 @@ app = FastAPI(
     version="0.2.0",
     description="Evidence-led DVA workflow API. Analytical outputs do not determine scheme eligibility.",
 )
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 @app.on_event("startup")
 def startup():
