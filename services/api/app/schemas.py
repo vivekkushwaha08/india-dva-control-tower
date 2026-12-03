@@ -53,3 +53,43 @@ class RuleSetCreate(BaseModel):
     source_reference: str
     methodology: dict
     approved: bool = False
+
+
+class DeclarationCreate(BaseModel):
+    supplier_id: int
+    bom_item_id: int
+    declaration_ref: str
+    declared_origin: str = Field(pattern="^(domestic|imported|unknown)$")
+    declared_value: float = Field(ge=0)
+    currency: str = Field(default="INR", min_length=3, max_length=3)
+    valid_from: datetime
+    valid_to: datetime | None = None
+    evidence_id: int | None = None
+    submitted_by: str = "supplier-portal"
+
+class DeclarationReview(BaseModel):
+    decision: str = Field(pattern="^(accepted|rejected|needs_clarification)$")
+    reviewer: str
+    note: str = Field(min_length=3)
+
+class EvidenceCreate(BaseModel):
+    organisation_id: int
+    evidence_type: str
+    title: str
+    storage_key: str
+    checksum_sha256: str | None = Field(default=None, min_length=64, max_length=64)
+
+class CalculationRunCreate(BaseModel):
+    revision_id: int
+    rule_set_id: int
+    performed_by: str = "system"
+
+class AuditorReviewCreate(BaseModel):
+    reviewer: str
+    decision: str = Field(pattern="^(approved|rejected|conditional)$")
+    comments: str = Field(min_length=3)
+    findings: dict = {}
+
+class ExceptionResolve(BaseModel):
+    resolution_note: str = Field(min_length=3)
+    resolved_by: str
