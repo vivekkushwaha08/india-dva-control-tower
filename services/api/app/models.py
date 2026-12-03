@@ -67,6 +67,9 @@ class RuleSet(Base):
     source_reference: Mapped[str] = mapped_column(Text, nullable=False)
     methodology: Mapped[dict] = mapped_column(JSON, nullable=False)
     approved: Mapped[bool] = mapped_column(Boolean, default=False)
+    approved_by: Mapped[str | None] = mapped_column(String(150))
+    approval_note: Mapped[str | None] = mapped_column(Text)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 class CalculationRun(Base):
     __tablename__ = "calculation_runs"
