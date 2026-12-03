@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "rule_set_code": "EXAMPLE_NOT_APPROVED",
+  "scheme": "REPLACE_WITH_SCHEME",
+  "product_category": "REPLACE_WITH_CATEGORY",
+  "effective_from": "2026-04-01",
+  "effective_to": null,
+  "source": {
+    "document_title": "Replace with official Gazette/notification",
+    "url": null,
+    "reference_clause": null
+  },
+  "methodology": {
+    "currency": "INR",
+    "eligible_cost_components": [],
+    "excluded_cost_components": [],
+    "domestic_attribution_method": "NOT_CONFIGURED",
+    "threshold_percent": null
+  },
+  "governance": {
+    "status": "DRAFT",
+    "approved_by": null,
+    "approved_at": null,
+    "approval_note": null
+  },
+  "disclaimer": "Illustrative template only; not a valid regulatory rule set."
+}
