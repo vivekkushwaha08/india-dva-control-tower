@@ -7,39 +7,37 @@ on:
     branches: [main]
 
 jobs:
-  api-tests:
+  backend-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install API dependencies
-        run: pip install -r services/api/requirements.txt
-      - name: Test API schemas and ORM mappings
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Test API, models and DVA engine
         env:
-          PYTHONPATH: services/api
-        run: python -m unittest discover -s services/api/tests -v
-      - name: Test calculation engine
-        env:
-          PYTHONPATH: services/calculation
-        run: python -m unittest discover -s services/calculation -v
+          PYTHONPATH: backend
+        run: python -m unittest discover -s backend/tests -v
 
-  web-build:
+  portal-builds:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        portal: [manufacturer-portal, supplier-portal, auditor-portal]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: apps/web/package.json
-      - name: Install web dependencies
-        working-directory: apps/web
+      - name: Install dependencies
+        working-directory: frontend/${{ matrix.portal }}
         run: npm install
-      - name: Audit web dependencies
-        working-directory: apps/web
+      - name: Audit dependencies
+        working-directory: frontend/${{ matrix.portal }}
         run: npm audit --audit-level=high
-      - name: Build web application
-        working-directory: apps/web
+      - name: Build portal
+        working-directory: frontend/${{ matrix.portal }}
         run: npm run build
