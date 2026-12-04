@@ -60,7 +60,7 @@ Supplier API:
 
 1. Enter the manufacturer organisation ID and load the review queue.
 2. Open a calculation run and inspect its input snapshot, output snapshot and exception register.
-3. Review source rule-set provenance and the declaration/evidence references.
+3. Review source rule-set provenance and declaration/evidence references.
 4. Record approved, conditional or rejected decision with comments and structured findings.
 5. Approval is blocked while run-level exceptions remain open.
 
@@ -71,8 +71,8 @@ Auditor API:
 
 ## Current implementation boundary
 
-The manufacturer portal retains the original end-to-end workflow UI. Supplier and auditor portals now have working API-backed declaration and review flows. Role IDs are still entered manually for development; this is not authentication.
+The manufacturer portal retains the original workflow UI. Supplier and auditor portals now have API-backed declaration and review flows. Role IDs are still entered manually for development; this is not authentication.
 
 Not production-ready: OIDC/RBAC, tenant isolation, secure object storage and malware scanning, Alembic migrations, tamper-evident audit storage, complete integrations, and scheme-specific validated statutory calculations. Evidence registration currently stores metadata/storage keys, not uploaded binary files. Do not use confidential production data.
 
-Run backend tests locally with `PYTHONPATH=backend python -m unittest discover -s backend/tests -v`. CI builds all three portals and runs backend tests.
+Run backend tests with `PYTHONPATH=backend python -m unittest discover -s backend/tests -v`. CI builds all three portals and runs backend tests.
