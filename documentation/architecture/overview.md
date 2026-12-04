@@ -4,7 +4,7 @@ The platform has three independently deployable role portals backed by a modular
 
 - Manufacturer portal: product/BOM management, supplier onboarding, evidence review, calculation orchestration and remediation.
 - Supplier portal: supplier-specific assigned BOM inbox, declaration submission and declaration history.
-- Auditor portal: review queue, immutable calculation input/output snapshots, exception inspection and independent decisions.
+- Auditor portal: review queue, calculation input/output snapshots, exception inspection and independent decisions.
 - Backend API: transport layer, validation and orchestration. Role-specific routers are under `backend/app/api`.
 - Domain modules: supplier and auditor workflow services are under `backend/app/modules`; extend this layer for organisation, product/BOM, evidence, rules, calculation, exceptions and audit.
 - DVA engine: scheme/category-specific effective-dated calculations and reproducible snapshots.
