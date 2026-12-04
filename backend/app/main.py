@@ -8,6 +8,7 @@ from .db import Base, engine, get_db
 from . import models, schemas
 from .api.supplier import router as supplier_portal_router
 from .api.auditor import router as auditor_portal_router
+from .modules import supplier_service, auditor_service
 
 app = FastAPI(
     title=settings.app_name,
@@ -134,27 +135,7 @@ def list_evidence(organisation_id: int, db: Session = Depends(get_db)):
 
 @app.post(f"{settings.api_prefix}/declarations", status_code=201)
 def submit_declaration(payload: schemas.DeclarationCreate, db: Session = Depends(get_db)):
-    supplier = db.get(models.Supplier, payload.supplier_id)
-    bom = db.get(models.BomItem, payload.bom_item_id)
-    if not supplier or not bom:
-        raise HTTPException(404, "Supplier or BOM item not found")
-    revision = db.get(models.ProductRevision, bom.revision_id)
-    product = db.get(models.Product, revision.product_id)
-    if supplier.organisation_id != product.organisation_id:
-        raise HTTPException(400, "Supplier and product must belong to the same organisation")
-    if bom.supplier_id != supplier.id:
-        raise HTTPException(400, "Declaration supplier must match the supplier assigned to this BOM line")
-    if payload.valid_to and payload.valid_to < payload.valid_from:
-        raise HTTPException(400, "valid_to must be on or after valid_from")
-    if payload.evidence_id:
-        evidence = db.get(models.Evidence, payload.evidence_id)
-        if not evidence or evidence.organisation_id != product.organisation_id:
-            raise HTTPException(400, "Evidence must exist within the product organisation")
-    row = models.SupplierDeclaration(**payload.model_dump())
-    db.add(row); db.flush()
-    audit(db, product.organisation_id, payload.submitted_by, "submitted", "supplier_declaration", row.id, {"bom_item_id": bom.id, "origin": row.declared_origin})
-    db.commit(); db.refresh(row)
-    return {"id": row.id, "status": row.status, "declaration_ref": row.declaration_ref}
+    return supplier_service.submit_declaration(db, payload.supplier_id, payload)
 
 @app.get(f"{settings.api_prefix}/declarations")
 def list_declarations(organisation_id: int, status: str | None = None, db: Session = Depends(get_db)):
@@ -315,21 +296,7 @@ def resolve_exception(exception_id: int, payload: schemas.ExceptionResolve, db: 
 
 @app.post(f"{settings.api_prefix}/calculation-runs/{{run_id}}/reviews", status_code=201)
 def create_auditor_review(run_id: int, payload: schemas.AuditorReviewCreate, db: Session = Depends(get_db)):
-    run = db.get(models.CalculationRun, run_id)
-    if not run:
-        raise HTTPException(404, "Calculation run not found")
-    product = db.get(models.Product, db.get(models.ProductRevision, run.revision_id).product_id)
-    if db.query(models.AuditorReview).filter_by(calculation_run_id=run_id).first():
-        raise HTTPException(409, "This calculation run already has an auditor decision; create a new run for re-review")
-    open_exceptions = db.query(models.ExceptionItem).filter_by(calculation_run_id=run_id, status="open").count()
-    if payload.decision == "approved" and open_exceptions:
-        raise HTTPException(409, f"Cannot approve while {open_exceptions} exception(s) remain open; resolve them or issue a conditional decision")
-    review = models.AuditorReview(calculation_run_id=run_id, reviewer=payload.reviewer, decision=payload.decision, comments=payload.comments, findings=payload.findings)
-    run.status = {"approved": "auditor_approved", "rejected": "auditor_rejected", "conditional": "auditor_conditional"}[payload.decision]
-    db.add(review)
-    audit(db, product.organisation_id, payload.reviewer, "auditor_reviewed", "calculation_run", run.id, {"decision": payload.decision, "comments": payload.comments})
-    db.commit(); db.refresh(review)
-    return {"id": review.id, "calculation_run_id": run_id, "decision": review.decision, "run_status": run.status}
+    return auditor_service.create_review(db, run_id, payload)
 
 @app.get(f"{settings.api_prefix}/calculation-runs/{{run_id}}/reviews")
 def list_auditor_reviews(run_id: int, db: Session = Depends(get_db)):
