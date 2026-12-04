@@ -6,6 +6,8 @@ from sqlalchemy import desc
 from .config import settings
 from .db import Base, engine, get_db
 from . import models, schemas
+from .api.supplier import router as supplier_portal_router
+from .api.auditor import router as auditor_portal_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -13,6 +15,8 @@ app = FastAPI(
     description="Evidence-led DVA workflow API. Analytical outputs do not determine scheme eligibility.",
 )
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.include_router(supplier_portal_router)
+app.include_router(auditor_portal_router)
 
 @app.on_event("startup")
 def startup():
